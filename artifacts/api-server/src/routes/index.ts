@@ -6,10 +6,12 @@ import workoutsRouter from "./workouts";
 import trackingRouter from "./tracking";
 import chatbotRouter from "./chatbot";
 import dashboardRouter from "./dashboard";
+import authRouter from "./auth";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use("/auth", authRouter);
 router.use("/users", usersRouter);
 router.use("/nutrition", nutritionRouter);
 router.use("/workouts", workoutsRouter);
