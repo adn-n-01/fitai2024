@@ -1,0 +1,22 @@
+packages:
+  "framer-motion": "Animations, page transitions, and progress rings"
+  "recharts": "Data visualization for weekly progress and macro tracking"
+  "date-fns": "Date formatting and manipulation"
+  "clsx": "Class name merging utility"
+  "tailwind-merge": "Tailwind class conflict resolution"
+
+images:
+  - path: "artifacts/fitai/public/images/logo.png"
+    description: "A futuristic glowing neon green and electric blue lightning bolt combined with a dumbbell, isolated on a completely transparent background, minimal flat vector style"
+    aspect_ratio: "1:1"
+  - path: "artifacts/fitai/public/images/hero-bg.png"
+    description: "Abstract dark futuristic cybernetic background with subtle glowing neon green and blue hexagonal grids, deep blacks, and soft light leaks"
+    aspect_ratio: "16:9"
+  - path: "artifacts/fitai/public/images/ai-avatar.png"
+    description: "A highly detailed, sleek futuristic sci-fi robot face with glowing blue eyes, friendly but high-tech, isolated on dark background"
+    aspect_ratio: "1:1"
+
+notes:
+  - App imports generated React Query hooks directly from @workspace/api-client-react
+  - Pose tracking uses native browser getUserMedia with a simulated fallback if actual ML libraries aren't present
+  - All styling utilizes Tailwind CSS v4 variables defined in index.css

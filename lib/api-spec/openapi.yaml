@@ -1,22 +1,34 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FitAI - AI Fitness Trainer API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User profile management
+  - name: nutrition
+    description: Diet and nutrition tracking
+  - name: workouts
+    description: Workout planning and tracking
+  - name: calories
+    description: Calorie tracking
+  - name: water
+    description: Water intake tracking
+  - name: chatbot
+    description: AI chatbot
+  - name: pose
+    description: Pose tracking sessions
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,443 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /users/profile:
+    get:
+      operationId: getUserProfile
+      tags: [users]
+      summary: Get user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    put:
+      operationId: updateUserProfile
+      tags: [users]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserProfile"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /nutrition/entries:
+    get:
+      operationId: getNutritionEntries
+      tags: [nutrition]
+      summary: Get nutrition entries for today
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of nutrition entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NutritionEntry"
+    post:
+      operationId: createNutritionEntry
+      tags: [nutrition]
+      summary: Add food entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateNutritionEntry"
+      responses:
+        "201":
+          description: Created entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NutritionEntry"
+
+  /nutrition/entries/{id}:
+    delete:
+      operationId: deleteNutritionEntry
+      tags: [nutrition]
+      summary: Delete a nutrition entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /nutrition/summary:
+    get:
+      operationId: getNutritionSummary
+      tags: [nutrition]
+      summary: Get daily nutrition summary
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Nutrition summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NutritionSummary"
+
+  /nutrition/meal-plan:
+    get:
+      operationId: getMealPlan
+      tags: [nutrition]
+      summary: Get AI-generated meal plan
+      responses:
+        "200":
+          description: Meal plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MealPlan"
+    post:
+      operationId: generateMealPlan
+      tags: [nutrition]
+      summary: Generate a new AI meal plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MealPlanRequest"
+      responses:
+        "200":
+          description: Generated meal plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MealPlan"
+
+  /workouts/plans:
+    get:
+      operationId: getWorkoutPlans
+      tags: [workouts]
+      summary: Get workout plans
+      responses:
+        "200":
+          description: List of workout plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkoutPlan"
+    post:
+      operationId: createWorkoutPlan
+      tags: [workouts]
+      summary: Create a workout plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkoutPlan"
+      responses:
+        "201":
+          description: Created plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutPlan"
+
+  /workouts/sessions:
+    get:
+      operationId: getWorkoutSessions
+      tags: [workouts]
+      summary: Get workout sessions
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkoutSession"
+    post:
+      operationId: createWorkoutSession
+      tags: [workouts]
+      summary: Log a workout session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWorkoutSession"
+      responses:
+        "201":
+          description: Created session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutSession"
+
+  /workouts/exercises:
+    get:
+      operationId: getExercises
+      tags: [workouts]
+      summary: Get exercise library
+      parameters:
+        - name: muscle_group
+          in: query
+          schema:
+            type: string
+        - name: difficulty
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Exercise library
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Exercise"
+
+  /calories/entries:
+    get:
+      operationId: getCalorieEntries
+      tags: [calories]
+      summary: Get calorie entries
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Calorie entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CalorieEntry"
+    post:
+      operationId: createCalorieEntry
+      tags: [calories]
+      summary: Log calories burned
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCalorieEntry"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalorieEntry"
+
+  /calories/summary:
+    get:
+      operationId: getCalorieSummary
+      tags: [calories]
+      summary: Get calorie summary for date
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Calorie summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalorieSummary"
+
+  /water/entries:
+    get:
+      operationId: getWaterEntries
+      tags: [water]
+      summary: Get water intake entries for today
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Water entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WaterEntry"
+    post:
+      operationId: createWaterEntry
+      tags: [water]
+      summary: Log water intake
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWaterEntry"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaterEntry"
+
+  /water/summary:
+    get:
+      operationId: getWaterSummary
+      tags: [water]
+      summary: Get water intake summary
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Water summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WaterSummary"
+
+  /chatbot/message:
+    post:
+      operationId: sendChatMessage
+      tags: [chatbot]
+      summary: Send message to AI fitness chatbot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessage"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+
+  /chatbot/history:
+    get:
+      operationId: getChatHistory
+      tags: [chatbot]
+      summary: Get chat history
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Chat history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatHistoryItem"
+
+  /pose/sessions:
+    get:
+      operationId: getPoseSessions
+      tags: [pose]
+      summary: Get pose tracking sessions
+      responses:
+        "200":
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PoseSession"
+    post:
+      operationId: createPoseSession
+      tags: [pose]
+      summary: Save pose tracking session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePoseSession"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoseSession"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [health]
+      summary: Get dashboard overview stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/weekly-progress:
+    get:
+      operationId: getWeeklyProgress
+      tags: [health]
+      summary: Get weekly progress chart data
+      responses:
+        "200":
+          description: Weekly progress
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeeklyProgressDay"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +480,509 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success]
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+        height:
+          type: number
+        weight:
+          type: number
+        goal:
+          type: string
+        activityLevel:
+          type: string
+        dailyCalorieGoal:
+          type: integer
+        dailyWaterGoal:
+          type: number
+        bmi:
+          type: number
+        bmr:
+          type: number
+        tdee:
+          type: number
+        createdAt:
+          type: string
+      required: [id, name, age, gender, height, weight, goal, activityLevel, dailyCalorieGoal, dailyWaterGoal, bmi, bmr, tdee, createdAt]
+
+    UpdateUserProfile:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+        height:
+          type: number
+        weight:
+          type: number
+        goal:
+          type: string
+        activityLevel:
+          type: string
+        dailyCalorieGoal:
+          type: integer
+        dailyWaterGoal:
+          type: number
+
+    NutritionEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        foodName:
+          type: string
+        mealType:
+          type: string
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+        fiber:
+          type: number
+        servingSize:
+          type: string
+        date:
+          type: string
+        createdAt:
+          type: string
+      required: [id, foodName, mealType, calories, protein, carbs, fat, fiber, servingSize, date, createdAt]
+
+    CreateNutritionEntry:
+      type: object
+      properties:
+        foodName:
+          type: string
+        mealType:
+          type: string
+        calories:
+          type: number
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+        fiber:
+          type: number
+        servingSize:
+          type: string
+        date:
+          type: string
+      required: [foodName, mealType, calories, protein, carbs, fat, fiber, servingSize]
+
+    NutritionSummary:
+      type: object
+      properties:
+        totalCalories:
+          type: number
+        totalProtein:
+          type: number
+        totalCarbs:
+          type: number
+        totalFat:
+          type: number
+        totalFiber:
+          type: number
+        goalCalories:
+          type: integer
+        entries:
+          type: integer
+      required: [totalCalories, totalProtein, totalCarbs, totalFat, totalFiber, goalCalories, entries]
+
+    MealItem:
+      type: object
+      properties:
+        name:
+          type: string
+        calories:
+          type: integer
+        protein:
+          type: number
+        carbs:
+          type: number
+        fat:
+          type: number
+        time:
+          type: string
+      required: [name, calories, protein, carbs, fat, time]
+
+    MealPlan:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        breakfast:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealItem"
+        lunch:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealItem"
+        dinner:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealItem"
+        snacks:
+          type: array
+          items:
+            $ref: "#/components/schemas/MealItem"
+        totalCalories:
+          type: integer
+        goal:
+          type: string
+        notes:
+          type: string
+      required: [id, date, breakfast, lunch, dinner, snacks, totalCalories, goal]
+
+    MealPlanRequest:
+      type: object
+      properties:
+        goal:
+          type: string
+        restrictions:
+          type: string
+        targetCalories:
+          type: integer
+      required: [goal]
+
+    WorkoutPlan:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        difficulty:
+          type: string
+        daysPerWeek:
+          type: integer
+        goal:
+          type: string
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkoutExercise"
+        createdAt:
+          type: string
+      required: [id, name, description, difficulty, daysPerWeek, goal, exercises, createdAt]
+
+    WorkoutExercise:
+      type: object
+      properties:
+        exerciseId:
+          type: integer
+        name:
+          type: string
+        sets:
+          type: integer
+        reps:
+          type: integer
+        duration:
+          type: integer
+        restSeconds:
+          type: integer
+        muscleGroup:
+          type: string
+      required: [exerciseId, name, sets, reps, restSeconds, muscleGroup]
+
+    CreateWorkoutPlan:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        difficulty:
+          type: string
+        daysPerWeek:
+          type: integer
+        goal:
+          type: string
+        exerciseIds:
+          type: array
+          items:
+            type: integer
+      required: [name, difficulty, daysPerWeek, goal]
+
+    WorkoutSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        planName:
+          type: string
+        durationMinutes:
+          type: integer
+        caloriesBurned:
+          type: integer
+        exercisesCompleted:
+          type: integer
+        notes:
+          type: string
+        date:
+          type: string
+        createdAt:
+          type: string
+      required: [id, planName, durationMinutes, caloriesBurned, exercisesCompleted, date, createdAt]
+
+    CreateWorkoutSession:
+      type: object
+      properties:
+        planName:
+          type: string
+        durationMinutes:
+          type: integer
+        caloriesBurned:
+          type: integer
+        exercisesCompleted:
+          type: integer
+        notes:
+          type: string
+        date:
+          type: string
+      required: [planName, durationMinutes, caloriesBurned, exercisesCompleted]
+
+    Exercise:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        muscleGroup:
+          type: string
+        equipment:
+          type: string
+        difficulty:
+          type: string
+        description:
+          type: string
+        caloriesPerMinute:
+          type: number
+        videoUrl:
+          type: string
+      required: [id, name, muscleGroup, equipment, difficulty, description, caloriesPerMinute]
+
+    CalorieEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        activity:
+          type: string
+        caloriesBurned:
+          type: integer
+        durationMinutes:
+          type: integer
+        date:
+          type: string
+        createdAt:
+          type: string
+      required: [id, activity, caloriesBurned, durationMinutes, date, createdAt]
+
+    CreateCalorieEntry:
+      type: object
+      properties:
+        activity:
+          type: string
+        caloriesBurned:
+          type: integer
+        durationMinutes:
+          type: integer
+        date:
+          type: string
+      required: [activity, caloriesBurned, durationMinutes]
+
+    CalorieSummary:
+      type: object
+      properties:
+        totalBurned:
+          type: integer
+        totalConsumed:
+          type: number
+        netCalories:
+          type: number
+        goalCalories:
+          type: integer
+        calorieDeficit:
+          type: number
+      required: [totalBurned, totalConsumed, netCalories, goalCalories, calorieDeficit]
+
+    WaterEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        amountMl:
+          type: number
+        date:
+          type: string
+        createdAt:
+          type: string
+      required: [id, amountMl, date, createdAt]
+
+    CreateWaterEntry:
+      type: object
+      properties:
+        amountMl:
+          type: number
+        date:
+          type: string
+      required: [amountMl]
+
+    WaterSummary:
+      type: object
+      properties:
+        totalMl:
+          type: number
+        goalMl:
+          type: number
+        percentage:
+          type: number
+        entries:
+          type: integer
+      required: [totalMl, goalMl, percentage, entries]
+
+    ChatMessage:
+      type: object
+      properties:
+        message:
+          type: string
+        context:
+          type: string
+      required: [message]
+
+    ChatResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        userMessage:
+          type: string
+        aiResponse:
+          type: string
+        timestamp:
+          type: string
+      required: [id, userMessage, aiResponse, timestamp]
+
+    ChatHistoryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        userMessage:
+          type: string
+        aiResponse:
+          type: string
+        timestamp:
+          type: string
+      required: [id, userMessage, aiResponse, timestamp]
+
+    PoseSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        exerciseName:
+          type: string
+        repsCount:
+          type: integer
+        durationSeconds:
+          type: integer
+        accuracy:
+          type: number
+        feedback:
+          type: string
+        date:
+          type: string
+        createdAt:
+          type: string
+      required: [id, exerciseName, repsCount, durationSeconds, accuracy, date, createdAt]
+
+    CreatePoseSession:
+      type: object
+      properties:
+        exerciseName:
+          type: string
+        repsCount:
+          type: integer
+        durationSeconds:
+          type: integer
+        accuracy:
+          type: number
+        feedback:
+          type: string
+        date:
+          type: string
+      required: [exerciseName, repsCount, durationSeconds, accuracy]
+
+    DashboardStats:
+      type: object
+      properties:
+        todayCaloriesConsumed:
+          type: number
+        todayCaloriesBurned:
+          type: integer
+        todayWaterMl:
+          type: number
+        weeklyWorkouts:
+          type: integer
+        currentStreak:
+          type: integer
+        bmi:
+          type: number
+        weightProgress:
+          type: number
+        calorieGoal:
+          type: integer
+        waterGoal:
+          type: number
+        totalPoseSessions:
+          type: integer
+      required: [todayCaloriesConsumed, todayCaloriesBurned, todayWaterMl, weeklyWorkouts, currentStreak, bmi, weightProgress, calorieGoal, waterGoal, totalPoseSessions]
+
+    WeeklyProgressDay:
+      type: object
+      properties:
+        day:
+          type: string
+        calories:
+          type: number
+        water:
+          type: number
+        workouts:
+          type: integer
+        caloriesBurned:
+          type: integer
+      required: [day, calories, water, workouts, caloriesBurned]
